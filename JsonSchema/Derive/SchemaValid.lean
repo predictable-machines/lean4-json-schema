@@ -118,7 +118,7 @@ partial def mkValidationProofTerm (argType : Expr) (declName : Name)
       let innerProof ← mkValidationProofTerm args[0]! declName
       -- Each item validates against the inner schema; compose via validateArrayItems_of_forall
       return (← `(term| by
-        simp only [toJson, List.toJson, Array.toJson, validateJson,
+        simp only [toJson, Lean.List.toJson, Lean.Array.toJson, validateJson,
           arraySchema, Array.toList_map]
         exact validateArrayItems_of_forall _ _ (fun a _ => $innerProof) 0))
   -- Array α where α transitively contains declName
@@ -127,7 +127,7 @@ partial def mkValidationProofTerm (argType : Expr) (declName : Name)
     if args.size == 1 && exprContainsConst args[0]! declName then
       let innerProof ← mkValidationProofTerm args[0]! declName
       return (← `(term| by
-        simp only [toJson, Array.toJson, validateJson,
+        simp only [toJson, Lean.Array.toJson, validateJson,
           arraySchema, Array.toList_map]
         exact validateArrayItems_of_forall _ _ (fun a _ => $innerProof) 0))
   -- Option α where α transitively contains declName
@@ -138,10 +138,10 @@ partial def mkValidationProofTerm (argType : Expr) (declName : Name)
       return (← `(term| by
         cases ‹_› with
         | some val =>
-          simp only [toJson, Option.toJson]
+          simp only [toJson, Lean.Option.toJson]
           exact validateJson_oneOfSchema_correct _ _ _ (List.Mem.head _) $innerProof
         | none =>
-          simp only [toJson, Option.toJson]
+          simp only [toJson, Lean.Option.toJson]
           exact validateJson_oneOfSchema_correct _ _ _
             (List.Mem.tail _ (List.Mem.head _)) validateJson_nullSchema))
   -- Prod α β where either transitively contains declName.
